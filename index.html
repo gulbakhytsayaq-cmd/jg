@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Weather App</title>
+
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background-color: #ffffff;
+        color: rgb(0, 0, 0);
+        font-family: Arial, Helvetica, sans-serif;
+        display: flex;
+        justify-content: center;
+      }
+
+      .app {
+        width: 90%;
+        max-width: 800px;
+        padding: 20px;
+      }
+
+      .header {
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: 1px;
+      }
+
+      .search {
+        text-align: center;
+        margin: 40px 0;
+      }
+
+      .search h2 {
+        font-size: 30px;
+        font-weight: 500;
+        margin-bottom: 18px;
+      }
+
+      .search-box {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .search-input {
+        background: hsl(322, 100%, 89%);
+        padding: 10px 14px;
+        border-radius: 10px;
+        width: 300px;
+      }
+
+      .search-input input {
+        width: 100%;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: white;
+        font-size: 14px;
+      }
+
+      .search-box button {
+        background: hsl(322, 100%, 89%);
+        border: none;
+        border-radius: 10px;
+        padding: 0 20px;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .weather-card {
+        background: linear-gradient(135deg, #fa81ad, #ffbcf9);
+        border-radius: 18px;
+        padding: 28px 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .weather-info h1 {
+        font-size: 28px;
+        margin: 0;
+        font-weight: 600;
+      }
+
+      .weather-info p {
+        margin-top: 5px;
+        opacity: 0.85;
+        font-size: 13px;
+      }
+
+      .temperature {
+        font-size: 72px;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <div class="header">Weather App</div>
+
+      <div class="search">
+        <h2>Check today’s weather</h2>
+
+        <div class="search-box">
+          <div class="search-input">
+            <input type="text" id="cityInput" placeholder="Enter city name" />
+          </div>
+          <button onclick="searchWeather()">Search</button>
+        </div>
+      </div>
+
+      <div class="weather-card">
+        <div class="weather-info">
+          <h1 id="location">Loading...</h1>
+          <p id="date">--</p>
+        </div>
+
+        <div class="temperature"><span id="temp">--</span>°</div>
+      </div>
+    </div>
+
+    <script>
+      function searchWeather() {
+        let city = document.getElementById("cityInput").value;
+
+        if (city === "") {
+          city = "Taraz";
+        }
+
+        const geoUrl =
+          "https://geocoding-api.open-meteo.com/v1/search?name=" +
+          city +
+          "&count=1";
+
+        fetch(geoUrl)
+          .then((res) => res.json())
+          .then((geo) => {
+            if (!geo.results) {
+              alert("City not found");
+              return;
+            }
+
+            let lat = geo.results[0].latitude;
+            let lon = geo.results[0].longitude;
+            let name = geo.results[0].name;
+            let country = geo.results[0].country;
+
+            const weatherUrl =
+              "https://api.open-meteo.com/v1/forecast?latitude=" +
+              lat +
+              "&longitude=" +
+              lon +
+              "&current_weather=true";
+
+            fetch(weatherUrl)
+              .then((res) => res.json())
+              .then((data) => {
+                document.getElementById("temp").innerText = Math.round(
+                  data.current_weather.temperature,
+                );
+
+                document.getElementById("location").innerText =
+                  name + ", " + country;
+
+                document.getElementById("date").innerText =
+                  new Date().toDateString();
+              });
+          });
+      }
+
+      searchWeather();
+    </script>
+  </body>
+</html>
